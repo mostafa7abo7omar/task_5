@@ -1,0 +1,30 @@
+def plan_study(topics, total_hours):
+    ranked = sorted(topics, key=lambda x: x[2] / x[1], reverse=True)
+    remaining = total_hours
+    total_marks = 0.0
+    plan = []
+
+    for name, hours, marks in ranked:
+        if remaining <= 0:
+            break
+        ratio = marks / hours
+        taken = min(hours, remaining)
+        gained = taken * ratio
+        total_marks += gained
+        remaining -= taken
+        plan.append((name, taken, hours, gained))
+
+    return plan, total_marks
+
+
+if __name__ == "__main__":
+    study_topics = [
+        ("A Algorithms lecture", 6, 66),
+        ("B Database lab", 5, 50),
+        ("C OS lab", 5, 45),
+    ]
+
+    schedule, marks = plan_study(study_topics, 10)
+    print(f"Total marks: {marks:.1f}")
+    for name, taken, hours, gained in schedule:
+        print(f" - {name}: {taken:.1f}/{hours} h -> +{gained:.1f} marks")
