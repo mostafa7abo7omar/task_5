@@ -1,0 +1,29 @@
+def schedule_hall(requests):
+    sorted_reqs = sorted(requests, key=lambda x: x[2])
+    selected = []
+    last_finish = 0
+
+    for name, start, finish in sorted_reqs:
+        if start >= last_finish:
+            selected.append((name, start, finish))
+            last_finish = finish
+
+    return selected
+
+
+if __name__ == "__main__":
+    lecture_requests = [
+        ("a1 Algorithms", 8, 10),
+        ("a2 Databases", 9, 11),
+        ("a3 Operating Sys.", 10, 12),
+        ("a4 AI", 11, 13),
+        ("a5 Security", 12, 14),
+        ("a6 Networks", 9, 14),
+        ("a7 ML", 13, 16),
+        ("a8 Compilers", 14, 16),
+    ]
+
+    chosen = schedule_hall(lecture_requests)
+    print(f"Max non-overlapping lectures: {len(chosen)}")
+    for lecture in chosen:
+        print(f" - {lecture[0]}: {lecture[1]} -> {lecture[2]}")
