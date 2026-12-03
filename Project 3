@@ -1,0 +1,68 @@
+import heapq
+
+
+class HuffmanNode:
+    def __init__(self, freq, symbol=None, left=None, right=None):
+        self.freq = freq
+        self.symbol = symbol
+        self.left = left
+        self.right = right
+
+    def __lt__(self, other):
+        return self.freq < other.freq
+
+
+def build_huffman_tree(frequencies):
+    heap = [HuffmanNode(freq, sym) for sym, freq in frequencies.items()]
+    heapq.heapify(heap)
+
+    if not heap:
+        return None
+
+    while len(heap) > 1:
+        left = heapq.heappop(heap)
+        right = heapq.heappop(heap)
+        merged = HuffmanNode(left.freq + right.freq, left=left, right=right)
+        heapq.heappush(heap, merged)
+
+    return heap[0]
+
+
+def generate_codes(node, prefix="", codes=None):
+    if codes is None:
+        codes = {}
+    if node is None:
+        return codes
+
+    if node.symbol is not None:
+        codes[node.symbol] = prefix if prefix else "0"
+        return codes
+
+    generate_codes(node.left, prefix + "0", codes)
+    generate_codes(node.right, prefix + "1", codes)
+    return codes
+
+
+def compress_message(text, codes):
+    return "".join(codes[ch] for ch in text)
+
+
+if __name__ == "__main__":
+    sample_text = "LLBBSSQX"
+    session_freqs = {
+        "L": 40,
+        "B": 25,
+        "S": 15,
+        "Q": 12,
+        "X": 8,
+    }
+
+    root = build_huffman_tree(session_freqs)
+    huffman_codes = generate_codes(root)
+    encoded = compress_message(sample_text, huffman_codes)
+
+    total_bits = sum(session_freqs[sym] * len(huffman_codes[sym]) for sym in session_freqs)
+    print(f"Total bits per 100 slots: {total_bits}")
+    for sym, freq in session_freqs.items():
+        print(f" - {sym} (freq {freq}): {huffman_codes[sym]}")
+    print(f"Sample encoded '{sample_text}': {encoded}")
